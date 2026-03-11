@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康綠色 BMI 計算機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f0fdf4; /* 淡淡的綠色背景 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .result-box {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="card w-full max-w-md p-8 border border-green-100">
+        <div class="flex flex-col items-center mb-6">
+            <div class="bg-green-100 p-3 rounded-full mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-gray-800">BMI 計算機</h1>
+            <p class="text-green-600 text-sm mt-1 font-medium">守護您的體態健康</p>
+        </div>
+        
+        <div class="space-y-5">
+            <!-- 身高輸入 -->
+            <div>
+                <label for="height" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">身高 (cm)</label>
+                <input type="number" id="height" placeholder="例如: 175" 
+                    class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-green-500/20 focus:border-green-500 outline-none transition-all placeholder:text-gray-400">
+            </div>
+
+            <!-- 體重輸入 -->
+            <div>
+                <label for="weight" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">體重 (kg)</label>
+                <input type="number" id="weight" placeholder="例如: 70" 
+                    class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-green-500/20 focus:border-green-500 outline-none transition-all placeholder:text-gray-400">
+            </div>
+
+            <!-- 按鈕區域 -->
+            <div class="flex gap-3 pt-2">
+                <button onclick="calculateBMI()" 
+                    class="flex-[2] bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-green-200 transform active:scale-95 transition-all duration-150">
+                    開始計算
+                </button>
+                <button onclick="resetForm()" 
+                    class="flex-1 bg-white border-2 border-green-200 text-green-600 hover:bg-green-50 font-bold py-4 rounded-xl transform active:scale-95 transition-all duration-150">
+                    歸零
+                </button>
+            </div>
+        </div>
+
+        <!-- 結果顯示區域 -->
+        <div id="resultContainer" class="mt-8 hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div class="p-6 rounded-2xl text-center result-box border-2 shadow-sm" id="resultCard">
+                <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">您的健康指數</p>
+                <div class="flex items-baseline justify-center gap-1">
+                    <h2 id="bmiValue" class="text-5xl font-black text-gray-800">22.5</h2>
+                    <span class="text-gray-400 font-medium">BMI</span>
+                </div>
+                <p id="bmiStatus" class="text-xl font-extrabold mt-2"></p>
+                <div id="bmiAdvice" class="mt-4 text-sm text-gray-600 leading-relaxed bg-white/50 p-3 rounded-lg"></div>
+            </div>
+        </div>
+
+        <!-- 參考表格 -->
+        <div class="mt-8 pt-6 border-t border-dashed border-gray-200">
+            <h3 class="text-xs font-bold text-gray-400 uppercase mb-4 text-center tracking-widest">健康體重分級參考</h3>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-medium text-gray-500">
+                <div class="flex justify-between border-b border-gray-50 pb-1"><span>體重過輕</span> <span class="text-blue-500">< 18.5</span></div>
+                <div class="flex justify-between border-b border-gray-50 pb-1"><span>正常範圍</span> <span class="text-green-500">18.5 - 24</span></div>
+                <div class="flex justify-between border-b border-gray-50 pb-1"><span>異常過重</span> <span class="text-yellow-600">24 - 27</span></div>
+                <div class="flex justify-between border-b border-gray-50 pb-1"><span>輕度肥胖</span> <span class="text-orange-500">27 - 30</span></div>
+                <div class="flex justify-between border-b border-gray-50 pb-1"><span>中度肥胖</span> <span class="text-red-400">30 - 35</span></div>
+                <div class="flex justify-between border-b border-gray-50 pb-1"><span>重度肥胖</span> <span class="text-red-600">> 35</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const heightInput = document.getElementById('height');
+            const weightInput = document.getElementById('weight');
+            const height = parseFloat(heightInput.value);
+            const weight = parseFloat(weightInput.value);
+            const container = document.getElementById('resultContainer');
+            const resultCard = document.getElementById('resultCard');
+            const bmiValueDisplay = document.getElementById('bmiValue');
+            const bmiStatusDisplay = document.getElementById('bmiStatus');
+            const bmiAdviceDisplay = document.getElementById('bmiAdvice');
+
+            if (!height || !weight || height <= 0 || weight <= 0) {
+                // 使用簡單的淡入淡出提示代替 alert
+                alert("請輸入正確的身高與體重數值！");
+                return;
+            }
+
+            // BMI 公式 = 體重(kg) / 身高(m)^2
+            const heightInMeters = height / 100;
+            const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+
+            bmiValueDisplay.innerText = bmi;
+            container.classList.remove('hidden');
+
+            let status = "";
+            let colorClass = "";
+            let advice = "";
+
+            if (bmi < 18.5) {
+                status = "體重過輕";
+                colorClass = "bg-blue-50 border-blue-200 text-blue-700 shadow-blue-50";
+                advice = "提醒您：要注意營養攝取喔！建議均衡進食並搭配肌力訓練。";
+            } else if (bmi >= 18.5 && bmi < 24) {
+                status = "理想體重";
+                colorClass = "bg-green-50 border-green-200 text-green-700 shadow-green-50";
+                advice = "恭喜！您的體重維持在非常健康的範圍，請繼續保持運動習慣！";
+            } else if (bmi >= 24 && bmi < 27) {
+                status = "過重警告";
+                colorClass = "bg-yellow-50 border-yellow-200 text-yellow-700 shadow-yellow-50";
+                advice = "稍不注意就會進入肥胖區喔！建議減少含糖飲料，多吃蔬果。";
+            } else {
+                status = "肥胖狀態";
+                colorClass = "bg-red-50 border-red-200 text-red-700 shadow-red-50";
+                advice = "健康亮紅燈了！為了減輕身體負擔，建議諮詢醫師並調整生活作息。";
+            }
+
+            // 更新結果卡片樣式
+            resultCard.className = `p-6 rounded-2xl text-center result-box border-2 shadow-lg ${colorClass}`;
+            bmiStatusDisplay.innerText = status;
+            bmiAdviceDisplay.innerText = advice;
+
+            // 平滑滾動至結果
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('height').value = '';
+            document.getElementById('weight').value = '';
+            document.getElementById('resultContainer').classList.add('hidden');
+            document.getElementById('height').focus();
+        }
+
+        // 監聽鍵盤事件
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                calculateBMI();
+            }
+        });
+    </script>
+</body>
+</html>
